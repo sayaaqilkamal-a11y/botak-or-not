@@ -1,0 +1,2596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Botak or Not</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        /* ========== RESET & BASE STYLES ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6c63ff;
+            --secondary: #ff6584;
+            --dark: #0f0e17;
+            --light: #fffffe;
+            --space: #2d2d5a;
+            --comic-yellow: #ffd803;
+            --comic-blue: #3da9fc;
+            --comic-red: #ef4565;
+            --comic-green: #2cb67d;
+            --comic-purple: #9c6bff;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--dark);
+            color: var(--light);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(108, 99, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 101, 132, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 50% 50%, rgba(45, 45, 90, 0.2) 0%, transparent 30%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ========== UTILITY CLASSES ========== */
+        .hidden {
+            display: none !important;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background-color: var(--comic-red);
+            color: white;
+            box-shadow: 0 6px 0 rgba(239, 69, 101, 0.5);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 rgba(239, 69, 101, 0.5);
+        }
+
+        .btn-secondary {
+            background-color: var(--comic-blue);
+            color: white;
+            box-shadow: 0 6px 0 rgba(61, 169, 252, 0.5);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 rgba(61, 169, 252, 0.5);
+        }
+
+        .btn-success {
+            background-color: var(--comic-green);
+            color: white;
+            box-shadow: 0 6px 0 rgba(44, 182, 125, 0.5);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 rgba(44, 182, 125, 0.5);
+        }
+
+        .panel {
+            background-color: var(--light);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3),
+                        inset 0 -5px 0 rgba(0, 0, 0, 0.1);
+            border: 5px solid var(--comic-yellow);
+            color: var(--dark);
+        }
+
+        .panel-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px dashed var(--secondary);
+            font-weight: 800;
+        }
+
+        .panel-title i {
+            margin-right: 12px;
+            color: var(--secondary);
+        }
+
+        /* ========== LOGIN PAGE STYLES ========== */
+        #loginPage {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--dark);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--light);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5),
+                        0 0 0 5px var(--comic-yellow),
+                        0 0 0 10px rgba(108, 99, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            color: var(--dark);
+            margin: 20px;
+        }
+
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 10px;
+            background: linear-gradient(90deg, var(--comic-red), var(--comic-yellow), var(--comic-blue), var(--comic-green));
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 3.2rem;
+            font-weight: 900;
+            color: var(--comic-red);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 3px 3px 0 var(--comic-yellow),
+                         6px 6px 0 rgba(0, 0, 0, 0.1);
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .logo p {
+            color: var(--space);
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .form-container {
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.9rem;
+            color: var(--primary);
+            margin-bottom: 30px;
+            text-align: center;
+            position: relative;
+            padding-bottom: 15px;
+            font-weight: 800;
+        }
+
+        .form-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background-color: var(--comic-yellow);
+            border-radius: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1.1rem;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 3px solid var(--comic-blue);
+            font-size: 1.05rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.2);
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 35px;
+            flex-wrap: wrap;
+        }
+
+        .form-buttons .btn {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .form-switch {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 2px dashed var(--comic-yellow);
+        }
+
+        .form-switch button {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1.05rem;
+            cursor: pointer;
+            text-decoration: underline;
+            transition: color 0.3s;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .form-switch button:hover {
+            color: var(--comic-red);
+        }
+
+        .error-message {
+            background-color: rgba(239, 69, 101, 0.1);
+            color: var(--comic-red);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 600;
+            border: 2px solid var(--comic-red);
+            display: none;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* ========== MAIN APP STYLES ========== */
+        #mainApp {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .main-header {
+            padding: 25px 0;
+            border-bottom: 3px solid var(--comic-blue);
+            margin-bottom: 30px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .app-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--comic-yellow);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 3px 3px 0 var(--comic-red),
+                         6px 6px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .user-name {
+            font-weight: 700;
+            color: var(--comic-blue);
+            font-size: 1.3rem;
+            background-color: rgba(255, 216, 3, 0.2);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* ========== ADMIN SUGGESTION PANEL ========== */
+        .admin-suggestion-panel {
+            margin-bottom: 30px;
+        }
+
+        .admin-suggestion-text {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.2rem;
+            color: var(--dark);
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .admin-suggestion-options {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .admin-option {
+            background-color: var(--comic-yellow);
+            border-radius: 15px;
+            padding: 20px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 900;
+            color: var(--dark);
+            border: 4px solid transparent;
+            font-size: 1.3rem;
+            font-family: 'Montserrat', sans-serif;
+            min-width: 200px;
+        }
+
+        .admin-option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .admin-option.selected {
+            background-color: var(--comic-red);
+            color: white;
+            border-color: var(--comic-yellow);
+        }
+
+        /* ========== MAIN CONTENT LAYOUT ========== */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* ========== UPLOAD AREA ========== */
+        .upload-area {
+            border: 3px dashed var(--comic-blue);
+            border-radius: 15px;
+            padding: 50px 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: rgba(61, 169, 252, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .upload-area:hover {
+            background-color: rgba(61, 169, 252, 0.1);
+            border-color: var(--comic-red);
+        }
+
+        .upload-area i {
+            font-size: 4.5rem;
+            color: var(--comic-blue);
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 1.3rem;
+            color: var(--dark);
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .image-preview-container {
+            display: none;
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 350px;
+            border-radius: 15px;
+            border: 5px solid var(--comic-yellow);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ========== HAIRCUT OPTIONS ========== */
+        .haircut-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .haircut-option {
+            background-color: var(--comic-yellow);
+            border-radius: 12px;
+            padding: 18px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 700;
+            color: var(--dark);
+            border: 3px solid transparent;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.05rem;
+        }
+
+        .haircut-option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            border-color: var(--comic-red);
+        }
+
+        .haircut-option.selected {
+            background-color: var(--comic-blue);
+            color: white;
+            border-color: var(--comic-red);
+        }
+
+        /* ========== CUSTOM SUGGESTION ========== */
+        .custom-suggestion {
+            width: 100%;
+            padding: 18px;
+            border-radius: 12px;
+            border: 3px solid var(--comic-blue);
+            font-size: 1.05rem;
+            margin-top: 20px;
+            resize: vertical;
+            min-height: 140px;
+            font-weight: 500;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .custom-suggestion:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.2);
+        }
+
+        /* ========== RESULT PANEL ========== */
+        .result-panel {
+            text-align: center;
+            display: none;
+        }
+
+        .result-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.5rem;
+            color: var(--comic-red);
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            font-weight: 900;
+        }
+
+        .result-image {
+            max-width: 100%;
+            max-height: 350px;
+            border-radius: 15px;
+            margin: 25px 0;
+            border: 5px solid var(--comic-yellow);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .result-text {
+            font-size: 1.4rem;
+            color: var(--dark);
+            font-weight: 700;
+            line-height: 1.7;
+            padding: 25px;
+            border-radius: 15px;
+            background-color: rgba(255, 216, 3, 0.2);
+            margin-top: 25px;
+            text-align: left;
+        }
+
+        /* ========== BUTTON CONTAINERS ========== */
+        .button-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 35px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        /* ========== ADMIN PANEL STYLES ========== */
+        #adminPanel {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            padding: 30px 0;
+            border-bottom: 3px solid var(--comic-green);
+            margin-bottom: 40px;
+        }
+
+        .admin-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--comic-green);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 3px 3px 0 var(--comic-yellow),
+                         6px 6px 0 rgba(0, 0, 0, 0.2);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* ========== ADMIN TABS ========== */
+        .admin-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .admin-tab {
+            background-color: var(--light);
+            color: var(--dark);
+            border: none;
+            padding: 18px 35px;
+            border-radius: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.2rem;
+            font-family: 'Montserrat', sans-serif;
+            border-bottom: 4px solid transparent;
+        }
+
+        .admin-tab:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .admin-tab.active {
+            background-color: var(--comic-green);
+            color: white;
+            border-bottom: 4px solid var(--comic-yellow);
+        }
+
+        /* ========== STATS CARDS ========== */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .stat-card {
+            background-color: var(--light);
+            border-radius: 18px;
+            padding: 30px;
+            color: var(--dark);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-top: 6px solid var(--comic-green);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-icon {
+            font-size: 2.8rem;
+            color: var(--comic-green);
+            margin-bottom: 20px;
+        }
+
+        .stat-value {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 1.2rem;
+            color: var(--dark);
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* ========== TABLES ========== */
+        .table-container {
+            background-color: var(--light);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+            margin-bottom: 50px;
+            display: none;
+        }
+
+        .table-container.active {
+            display: block;
+        }
+
+        .table-header {
+            background-color: var(--comic-green);
+            color: white;
+            padding: 25px;
+            font-size: 1.7rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: var(--comic-yellow);
+            color: var(--dark);
+            padding: 20px;
+            text-align: left;
+            font-weight: 800;
+            font-size: 1.2rem;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        td {
+            padding: 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            color: var(--dark);
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        tr:hover {
+            background-color: rgba(108, 99, 255, 0.05);
+        }
+
+        .user-photo {
+            width: 90px;
+            height: 90px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 4px solid var(--comic-blue);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 25px;
+            color: var(--dark);
+            font-size: 1.3rem;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .empty-state i {
+            font-size: 4.5rem;
+            color: var(--comic-blue);
+            margin-bottom: 25px;
+            opacity: 0.6;
+        }
+
+        /* ========== ACTION BUTTONS ========== */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background-color: var(--comic-blue);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+            font-family: 'Montserrat', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .action-btn.delete {
+            background-color: var(--comic-red);
+        }
+
+        /* ========== FOOTER ========== */
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            margin-top: 60px;
+            color: var(--comic-blue);
+            border-top: 2px dashed var(--comic-blue);
+        }
+
+        .footer-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* ========== NOTIFICATION ========== */
+        .notification {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            padding: 18px 30px;
+            border-radius: 12px;
+            font-weight: 700;
+            z-index: 1000;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease-out;
+            max-width: 350px;
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.05rem;
+        }
+
+        .notification.success {
+            background-color: var(--comic-green);
+        }
+
+        .notification.error {
+            background-color: var(--comic-red);
+        }
+
+        .notification.info {
+            background-color: var(--comic-blue);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* ========== SPACE ELEMENTS ========== */
+        .space-element {
+            position: fixed;
+            z-index: -1;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .planet {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, var(--comic-blue), var(--primary));
+            top: 10%;
+            right: 5%;
+            animation: float 20s infinite linear;
+        }
+
+        .rocket {
+            width: 70px;
+            height: 110px;
+            background-color: var(--comic-red);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            top: 70%;
+            left: 5%;
+            animation: float 15s infinite linear reverse;
+            transform: rotate(45deg);
+        }
+
+        .star {
+            width: 6px;
+            height: 6px;
+            background-color: white;
+            border-radius: 50%;
+            box-shadow: 0 0 12px 3px white;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-25px) rotate(180deg); }
+            100% { transform: translateY(0) rotate(360deg); }
+        }
+
+        /* ========== MODAL ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background-color: var(--light);
+            border-radius: 20px;
+            padding: 35px;
+            max-width: 850px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            color: var(--dark);
+            position: relative;
+            border: 6px solid var(--comic-green);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px dashed var(--secondary);
+        }
+
+        .modal-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2rem;
+            color: var(--primary);
+            font-weight: 900;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 2.2rem;
+            color: var(--comic-red);
+            cursor: pointer;
+            transition: all 0.3s;
+            line-height: 1;
+        }
+
+        .close-modal:hover {
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .modal-body {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .modal-section-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.5rem;
+            color: var(--comic-green);
+            margin-bottom: 15px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-photo {
+            width: 100%;
+            max-height: 350px;
+            border-radius: 15px;
+            object-fit: contain;
+            border: 4px solid var(--comic-yellow);
+        }
+
+        .modal-text {
+            background-color: rgba(108, 99, 255, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+            line-height: 1.7;
+            font-size: 1.1rem;
+        }
+
+        /* ========== LOADING SPINNER ========== */
+        .loading-spinner {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--comic-blue);
+            border-top: 5px solid var(--comic-red);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ========== RESPONSIVE ADJUSTMENTS ========== */
+        @media (max-width: 768px) {
+            .logo h1 {
+                font-size: 2.5rem;
+            }
+            
+            .panel-title, .form-title {
+                font-size: 1.6rem;
+            }
+            
+            .admin-title {
+                font-size: 2.2rem;
+            }
+            
+            .admin-option {
+                padding: 18px 30px;
+                min-width: 160px;
+                font-size: 1.2rem;
+            }
+            
+            .admin-tab {
+                padding: 15px 25px;
+                font-size: 1.1rem;
+            }
+            
+            .stats-container {
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            }
+            
+            th, td {
+                padding: 15px;
+                font-size: 1rem;
+            }
+            
+            .user-photo {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .result-title {
+                font-size: 2rem;
+            }
+            
+            .result-text {
+                font-size: 1.2rem;
+                padding: 20px;
+            }
+            
+            .btn {
+                padding: 12px 24px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo h1 {
+                font-size: 2rem;
+            }
+            
+            .login-container {
+                padding: 30px 20px;
+            }
+            
+            .app-title {
+                font-size: 1.8rem;
+            }
+            
+            .admin-title {
+                font-size: 1.8rem;
+            }
+            
+            .haircut-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .admin-option {
+                width: 100%;
+                max-width: 280px;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-buttons {
+                flex-direction: column;
+            }
+            
+            .form-buttons .btn {
+                width: 100%;
+            }
+            
+            .header-content, .user-info {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            
+            .admin-tabs {
+                flex-direction: column;
+            }
+            
+            .admin-tab {
+                width: 100%;
+                text-align: center;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Space Background Elements -->
+    <div class="space-element planet"></div>
+    <div class="space-element rocket"></div>
+    <div id="stars-container"></div>
+
+    <!-- Login Page -->
+    <div id="loginPage">
+        <div class="container">
+            <div class="login-container">
+                <div class="logo">
+                    <h1><i class="fas fa-user-astronaut"></i> Botak or Not</h1>
+                    <p>Masuk ke saran potongan rambut!</p>
+                </div>
+                
+                <div class="error-message" id="errorMessage"></div>
+                
+                <!-- Login Form -->
+                <div class="form-container active" id="loginForm">
+                    <h2 class="form-title">Login ke Akun Anda</h2>
+                    
+                    <div class="input-group">
+                        <label for="loginName"><i class="fas fa-user"></i> Nama Pengguna</label>
+                        <input type="text" id="loginName" placeholder="Masukkan nama Anda">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="loginPassword"><i class="fas fa-key"></i> Password</label>
+                        <input type="password" id="loginPassword" placeholder="Masukkan password">
+                    </div>
+                    
+                    <div class="form-buttons">
+                        <button class="btn btn-primary" id="loginButton">
+                            <i class="fas fa-rocket"></i> Login
+                        </button>
+                    </div>
+                    
+                    <div class="form-switch">
+                        <p>Belum punya akun? <button id="showSignup">Daftar Sekarang</button></p>
+                    </div>
+                </div>
+                
+                <!-- Signup Form -->
+                <div class="form-container" id="signupForm">
+                    <h2 class="form-title">Daftar Akun Baru</h2>
+                    
+                    <div class="input-group">
+                        <label for="signupName"><i class="fas fa-user-plus"></i> Nama Pengguna</label>
+                        <input type="text" id="signupName" placeholder="Masukkan nama Anda">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="signupPassword"><i class="fas fa-key"></i> Password</label>
+                        <input type="password" id="signupPassword" placeholder="Buat password (minimal 6 karakter)">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="signupConfirmPassword"><i class="fas fa-key"></i> Konfirmasi Password</label>
+                        <input type="password" id="signupConfirmPassword" placeholder="Ulangi password">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="signupAdminPassword"><i class="fas fa-user-shield"></i> Password Admin (Opsional)</label>
+                        <input type="password" id="signupAdminPassword" placeholder="Password khusus admin">
+                        <div style="font-size: 0.9rem; color: var(--space); margin-top: 5px; font-style: italic;">
+                            Kosongkan untuk user biasa. Isi dengan password khusus untuk membuat akun admin.
+                        </div>
+                    </div>
+                    
+                    <div class="form-buttons">
+                        <button class="btn btn-primary" id="signupButton">
+                            <i class="fas fa-user-astronaut"></i> Daftar
+                        </button>
+                        <button class="btn btn-secondary" id="backToLogin">
+                            <i class="fas fa-arrow-left"></i> Kembali
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main User Application -->
+    <div id="mainApp">
+        <div class="container">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-content">
+                    <h1 class="app-title">Botak or Not</h1>
+                    <div class="user-info">
+                        <div class="user-name" id="userNameDisplay">Halo, User!</div>
+                        <button class="btn btn-primary" id="logoutButton">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Admin Suggestion Panel -->
+            <div class="panel admin-suggestion-panel">
+                <h2 class="panel-title"><i class="fas fa-user-shield"></i> Beri Saran untuk Admin</h2>
+                <p class="admin-suggestion-text">Menurut Anda, apakah admin perlu potongan rambut <strong>BOTAK</strong> atau <strong>TIDAK</strong>?</p>
+                
+                <div class="admin-suggestion-options">
+                    <div class="admin-option" data-suggestion="BOTAK">
+                        <i class="fas fa-balding"></i> BOTAK
+                    </div>
+                    <div class="admin-option" data-suggestion="TIDAK BOTAK">
+                        <i class="fas fa-hair"></i> TIDAK BOTAK
+                    </div>
+                </div>
+                
+                <div class="button-container">
+                    <button class="btn btn-success" id="submitAdminSuggestionBtn">
+                        <i class="fas fa-paper-plane"></i> Kirim Saran untuk Admin
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Left Column -->
+                <div class="left-column">
+                    <!-- Upload Photo Panel -->
+                    <div class="panel">
+                        <h2 class="panel-title"><i class="fas fa-camera"></i> Upload Foto Anda</h2>
+                        <div class="upload-area" id="uploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <div class="upload-text">Klik atau tarik foto Anda ke sini</div>
+                            <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                        </div>
+                        
+                        <div class="image-preview-container" id="imagePreviewContainer">
+                            <img class="image-preview" id="imagePreview" src="" alt="Preview Foto">
+                            <div class="button-container">
+                                <button class="btn btn-secondary" id="removePhotoBtn">
+                                    <i class="fas fa-trash"></i> Hapus Foto
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Haircut Selection Panel -->
+                    <div class="panel">
+                        <h2 class="panel-title"><i class="fas fa-cut"></i> Pilih Potongan Rambut</h2>
+                        <p style="margin-bottom: 20px; font-weight: 600; color: var(--dark);">Pilih salah satu gaya rambut di bawah atau ketik saran khusus Anda!</p>
+                        
+                        <div class="haircut-options" id="haircutOptions">
+                            <!-- Options will be populated by JavaScript -->
+                        </div>
+                        
+                        <textarea class="custom-suggestion" id="customSuggestion" placeholder="Atau ketik saran potongan rambut khusus untuk Anda..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="right-column">
+                    <!-- Result Panel -->
+                    <div class="panel result-panel" id="resultPanel">
+                        <h2 class="panel-title"><i class="fas fa-robot"></i> Hasil Analisis</h2>
+                        
+                        <div class="result-content">
+                            <h3 class="result-title" id="resultTitle">Menunggu Analisis...</h3>
+                            <img class="result-image" id="resultImage" src="" alt="Hasil Analisis">
+                            <div class="result-text" id="resultText">
+                                Upload foto Anda dan pilih gaya rambut untuk mendapatkan saran personal dari AI!
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Button Panel -->
+                    <div class="panel">
+                        <h2 class="panel-title"><i class="fas fa-rocket"></i> Siap Mengubah Gaya Rambut?</h2>
+                        <p style="margin-bottom: 25px; font-weight: 600; color: var(--dark); line-height: 1.6;">
+                            Setelah mengupload foto dan memilih gaya rambut, tekan tombol di bawah untuk mendapatkan saran kami!
+                        </p>
+                        
+                        <div class="button-container">
+                            <button class="btn btn-primary" id="analyzeButton">
+                                <i class="fas fa-bolt"></i> Analisis Rambut Sekarang!
+                            </button>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 25px; padding-top: 20px; border-top: 2px dashed var(--comic-blue);">
+                            <p style="font-weight: 600; color: var(--dark); font-size: 1.05rem;">
+                                <i class="fas fa-info-circle" style="color: var(--comic-blue);"></i>
+                                Hasil analisis hanya untuk hiburan dan referensi. Konsultasikan dengan penata rambut profesional untuk keputusan terbaik.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <p class="footer-text">© 2026 Botak or Not - Saran Potongan Rambut Terbaik</p>
+                <p class="footer-text">Semua saran rambut dijamin 99.9% akurat menurut AI!</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel">
+        <div class="container">
+            <!-- Admin Header -->
+            <header class="admin-header">
+                <h1 class="admin-title"><i class="fas fa-user-shield"></i> Admin Panel</h1>
+                <div class="user-info">
+                    <div class="user-name" id="adminNameDisplay">Admin: User</div>
+                    <button class="btn btn-primary" id="adminLogoutButton">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </header>
+
+            <!-- Admin Tabs -->
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-tab="stats">
+                    <i class="fas fa-chart-bar"></i> Statistik
+                </button>
+                <button class="admin-tab" data-tab="submissions">
+                    <i class="fas fa-cut"></i> Saran Pengguna
+                </button>
+                <button class="admin-tab" data-tab="adminSuggestions">
+                    <i class="fas fa-comments"></i> Saran untuk Admin
+                </button>
+            </div>
+
+            <!-- Stats Tab -->
+            <div id="statsTab" class="table-container active">
+                <div class="table-header">
+                    <i class="fas fa-chart-bar"></i> Statistik Dashboard
+                </div>
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <div class="stat-value" id="totalUsers">0</div>
+                        <div class="stat-label">Total Pengguna</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-cut"></i></div>
+                        <div class="stat-value" id="totalSubmissions">0</div>
+                        <div class="stat-label">Total Saran</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-user-shield"></i></div>
+                        <div class="stat-value" id="totalAdmins">0</div>
+                        <div class="stat-label">Admin Aktif</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-balding"></i></div>
+                        <div class="stat-value" id="baldRecommendations">0</div>
+                        <div class="stat-label">Rekomendasi Botak</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-comments"></i></div>
+                        <div class="stat-value" id="totalAdminSuggestions">0</div>
+                        <div class="stat-label">Saran untuk Admin</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-thumbs-up"></i></div>
+                        <div class="stat-value" id="yesBotakCount">0</div>
+                        <div class="stat-label">Admin Harus Botak</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submissions Tab -->
+            <div id="submissionsTab" class="table-container">
+                <div class="table-header">
+                    <i class="fas fa-table"></i> Data Saran Pengguna
+                </div>
+                <div class="table-content">
+                    <table id="submissionsTable">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama</th>
+                                <th>Foto</th>
+                                <th>Potongan Rambut</th>
+                                <th>Saran Custom</th>
+                                <th>Tanggal</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="submissionsTableBody">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                    
+                    <div class="empty-state" id="submissionsEmptyState">
+                        <i class="fas fa-database"></i>
+                        <p>Belum ada data saran dari pengguna.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Suggestions Tab -->
+            <div id="adminSuggestionsTab" class="table-container">
+                <div class="table-header">
+                    <i class="fas fa-comments"></i> Saran untuk Admin
+                </div>
+                <div class="table-content">
+                    <table id="adminSuggestionsTable">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Pengguna</th>
+                                <th>Saran</th>
+                                <th>Tanggal</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminSuggestionsTableBody">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                    
+                    <div class="empty-state" id="adminSuggestionsEmptyState">
+                        <i class="fas fa-comments"></i>
+                        <p>Belum ada saran untuk admin.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Footer -->
+            <footer class="footer">
+                <p class="footer-text">© 2026 Botak or Not - Admin Panel</p>
+                <p class="footer-text">Hanya admin yang dapat mengakses data pengguna ini</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Modal for Viewing Submission Details -->
+    <div class="modal" id="viewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Detail Saran Pengguna</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Content will be filled by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====================== FIREBASE CONFIGURATION ======================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAqvuHrdBLNGNufPKSOxCP7fpM78KiKZsQ",
+            authDomain: "botak-4e096.firebaseapp.com",
+            projectId: "botak-4e096",
+            storageBucket: "botak-4e096.firebasestorage.app",
+            messagingSenderId: "960485559062",
+            appId: "1:960485559062:web:df647353963ea100175e37",
+            measurementId: "G-99PX4M4GTR"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // ====================== APPLICATION STATE ======================
+        let currentUser = null;
+        let isAdminMode = false;
+        let unsubscribeSubmissions = null;
+        let unsubscribeAdminSuggestions = null;
+        let unsubscribeUsers = null;
+
+        // ====================== DOM ELEMENTS ======================
+        const loginPage = document.getElementById('loginPage');
+        const mainApp = document.getElementById('mainApp');
+        const adminPanel = document.getElementById('adminPanel');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        
+        // Login elements
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+        const errorMessage = document.getElementById('errorMessage');
+        const loginNameInput = document.getElementById('loginName');
+        const loginPasswordInput = document.getElementById('loginPassword');
+        const signupNameInput = document.getElementById('signupName');
+        const signupPasswordInput = document.getElementById('signupPassword');
+        const signupConfirmPasswordInput = document.getElementById('signupConfirmPassword');
+        const signupAdminPasswordInput = document.getElementById('signupAdminPassword');
+        const loginButton = document.getElementById('loginButton');
+        const signupButton = document.getElementById('signupButton');
+        const showSignupButton = document.getElementById('showSignup');
+        const backToLoginButton = document.getElementById('backToLogin');
+
+        // ====================== UI UTILITIES ======================
+        function showLoading() {
+            loadingSpinner.style.display = 'block';
+        }
+        
+        function hideLoading() {
+            loadingSpinner.style.display = 'none';
+        }
+        
+        function showNotification(message, type = 'info') {
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) {
+                existingNotification.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => existingNotification.remove(), 300);
+            }
+            
+            const notification = document.createElement('div');
+            notification.classList.add('notification', type);
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+        
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            
+            // Scroll ke error message dengan delay
+            setTimeout(() => {
+                errorMessage.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center' 
+                });
+            }, 100);
+        }
+        
+        function createStars() {
+            const starsContainer = document.getElementById('stars-container');
+            const starCount = 150;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star', 'space-element');
+                
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const size = Math.random() * 4 + 1;
+                const opacity = Math.random() * 0.8 + 0.2;
+                const duration = Math.random() * 15 + 5;
+                const delay = Math.random() * 5;
+                
+                star.style.left = `${x}vw`;
+                star.style.top = `${y}vh`;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.opacity = opacity;
+                star.style.animation = `float ${duration}s infinite ${delay}s linear`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // ====================== FIREBASE FUNCTIONS ======================
+        async function registerUser(name, password, isAdmin = false) {
+            try {
+                showLoading();
+                
+                const email = `${name.toLowerCase().replace(/\s+/g, '')}@botak.com`;
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                
+                await db.collection('users').doc(userCredential.user.uid).set({
+                    uid: userCredential.user.uid,
+                    name: name,
+                    email: email,
+                    isAdmin: isAdmin,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    lastLogin: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                hideLoading();
+                return userCredential.user;
+            } catch (error) {
+                hideLoading();
+                throw error;
+            }
+        }
+        
+        async function loginUser(name, password) {
+            try {
+                showLoading();
+                
+                const email = `${name.toLowerCase().replace(/\s+/g, '')}@botak.com`;
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                
+                await db.collection('users').doc(userCredential.user.uid).update({
+                    lastLogin: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                hideLoading();
+                return userCredential.user;
+            } catch (error) {
+                hideLoading();
+                throw error;
+            }
+        }
+        
+        async function getUserData(uid) {
+            try {
+                const userDoc = await db.collection('users').doc(uid).get();
+                if (userDoc.exists) {
+                    return userDoc.data();
+                }
+                return null;
+            } catch (error) {
+                console.error('Error getting user data:', error);
+                return null;
+            }
+        }
+        
+        async function addSubmission(userId, userName, photo, haircut, suggestion, result) {
+            try {
+                showLoading();
+                const docRef = await db.collection('submissions').add({
+                    userId: userId,
+                    userName: userName,
+                    photo: photo,
+                    haircut: haircut,
+                    suggestion: suggestion,
+                    result: result,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    deviceInfo: getDeviceInfo()
+                });
+                hideLoading();
+                console.log('Submission added with ID:', docRef.id);
+                return true;
+            } catch (error) {
+                hideLoading();
+                console.error('Error adding submission:', error);
+                throw error;
+            }
+        }
+        
+        async function addAdminSuggestion(userId, userName, adminSuggestion) {
+            try {
+                showLoading();
+                const docRef = await db.collection('adminSuggestions').add({
+                    userId: userId,
+                    userName: userName,
+                    adminSuggestion: adminSuggestion,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    deviceInfo: getDeviceInfo()
+                });
+                hideLoading();
+                console.log('Admin suggestion added with ID:', docRef.id);
+                return true;
+            } catch (error) {
+                hideLoading();
+                console.error('Error adding admin suggestion:', error);
+                throw error;
+            }
+        }
+        
+        function getDeviceInfo() {
+            return {
+                userAgent: navigator.userAgent,
+                platform: navigator.platform,
+                screenWidth: window.screen.width,
+                screenHeight: window.screen.height,
+                timestamp: new Date().toISOString()
+            };
+        }
+        
+        function setupRealtimeListeners() {
+            console.log('Setting up Firebase real-time listeners...');
+            
+            cleanupListeners();
+            
+            if (isAdminMode && currentUser) {
+                // Listener for submissions
+                unsubscribeSubmissions = db.collection('submissions')
+                    .orderBy('createdAt', 'desc')
+                    .onSnapshot((snapshot) => {
+                        console.log('Submissions updated:', snapshot.size, 'documents');
+                        updateSubmissionsTable(snapshot);
+                        updateStats();
+                    }, (error) => {
+                        console.error('Error listening to submissions:', error);
+                        showNotification('Error loading submissions. Please refresh.', 'error');
+                    });
+                
+                // Listener for admin suggestions
+                unsubscribeAdminSuggestions = db.collection('adminSuggestions')
+                    .orderBy('createdAt', 'desc')
+                    .onSnapshot((snapshot) => {
+                        console.log('Admin suggestions updated:', snapshot.size, 'documents');
+                        updateAdminSuggestionsTable(snapshot);
+                        updateStats();
+                    }, (error) => {
+                        console.error('Error listening to admin suggestions:', error);
+                        showNotification('Error loading admin suggestions.', 'error');
+                    });
+                
+                // Listener for users
+                unsubscribeUsers = db.collection('users')
+                    .onSnapshot((snapshot) => {
+                        console.log('Users updated:', snapshot.size, 'documents');
+                        updateStats();
+                    }, (error) => {
+                        console.error('Error listening to users:', error);
+                    });
+                
+                console.log('Firebase real-time listeners activated');
+                showNotification('Real-time updates activated', 'success');
+            }
+        }
+        
+        function cleanupListeners() {
+            console.log('Cleaning up Firebase listeners...');
+            if (unsubscribeSubmissions) {
+                unsubscribeSubmissions();
+                unsubscribeSubmissions = null;
+            }
+            if (unsubscribeAdminSuggestions) {
+                unsubscribeAdminSuggestions();
+                unsubscribeAdminSuggestions = null;
+            }
+            if (unsubscribeUsers) {
+                unsubscribeUsers();
+                unsubscribeUsers = null;
+            }
+        }
+        
+        async function updateStats() {
+            if (!isAdminMode) return;
+            
+            try {
+                // Get users count
+                const usersSnapshot = await db.collection('users').get();
+                const totalUsers = usersSnapshot.size;
+                const totalAdmins = usersSnapshot.docs.filter(doc => doc.data().isAdmin).length;
+                
+                // Get submissions count
+                const submissionsSnapshot = await db.collection('submissions').get();
+                const totalSubmissions = submissionsSnapshot.size;
+                
+                // Count bald recommendations
+                let baldRecommendations = 0;
+                submissionsSnapshot.forEach(doc => {
+                    const data = doc.data();
+                    if (data.result && data.result.title && data.result.title.includes('BOTAK')) {
+                        baldRecommendations++;
+                    }
+                });
+                
+                // Get admin suggestions count
+                const adminSuggestionsSnapshot = await db.collection('adminSuggestions').get();
+                const totalAdminSuggestions = adminSuggestionsSnapshot.size;
+                
+                // Count "BOTAK" suggestions
+                let yesBotakCount = 0;
+                adminSuggestionsSnapshot.forEach(doc => {
+                    const data = doc.data();
+                    if (data.adminSuggestion === "BOTAK") {
+                        yesBotakCount++;
+                    }
+                });
+                
+                // Update UI
+                document.getElementById('totalUsers').textContent = totalUsers;
+                document.getElementById('totalSubmissions').textContent = totalSubmissions;
+                document.getElementById('totalAdmins').textContent = totalAdmins;
+                document.getElementById('baldRecommendations').textContent = baldRecommendations;
+                document.getElementById('totalAdminSuggestions').textContent = totalAdminSuggestions;
+                document.getElementById('yesBotakCount').textContent = yesBotakCount;
+                
+                console.log('Stats updated:', {
+                    totalUsers,
+                    totalSubmissions,
+                    totalAdmins,
+                    baldRecommendations,
+                    totalAdminSuggestions,
+                    yesBotakCount
+                });
+                
+            } catch (error) {
+                console.error('Error updating stats:', error);
+            }
+        }
+        
+        async function deleteSubmission(submissionId) {
+            try {
+                await db.collection('submissions').doc(submissionId).delete();
+                return true;
+            } catch (error) {
+                console.error('Error deleting submission:', error);
+                throw error;
+            }
+        }
+        
+        async function deleteAdminSuggestion(suggestionId) {
+            try {
+                await db.collection('adminSuggestions').doc(suggestionId).delete();
+                return true;
+            } catch (error) {
+                console.error('Error deleting admin suggestion:', error);
+                throw error;
+            }
+        }
+
+        // ====================== AUTH STATE LISTENER ======================
+        auth.onAuthStateChanged(async (user) => {
+            console.log('Auth state changed:', user ? user.email : 'No user');
+            
+            if (user) {
+                try {
+                    const userData = await getUserData(user.uid);
+                    if (userData) {
+                        currentUser = { uid: user.uid, ...userData };
+                        isAdminMode = userData.isAdmin || false;
+                        
+                        // Hide login page
+                        loginPage.style.display = 'none';
+                        
+                        if (isAdminMode) {
+                            console.log('Loading admin panel for:', userData.name);
+                            loadAdminPanel();
+                            // Setup listeners after a short delay
+                            setTimeout(() => setupRealtimeListeners(), 1000);
+                        } else {
+                            console.log('Loading main app for:', userData.name);
+                            loadMainApp();
+                        }
+                        
+                        showNotification(`Selamat datang, ${userData.name}!`, 'info');
+                    } else {
+                        console.error('User data not found');
+                        showError('Data pengguna tidak ditemukan');
+                        logout();
+                    }
+                } catch (error) {
+                    console.error('Error loading user data:', error);
+                    showError('Gagal memuat data pengguna');
+                    logout();
+                }
+            } else {
+                // User is signed out
+                console.log('User signed out');
+                cleanupListeners();
+                showLoginPage();
+            }
+        });
+
+        // ====================== LOGIN/SIGNUP HANDLING ======================
+        showSignupButton.addEventListener('click', () => {
+            loginForm.classList.remove('active');
+            signupForm.classList.add('active');
+            errorMessage.style.display = 'none';
+        });
+        
+        backToLoginButton.addEventListener('click', () => {
+            signupForm.classList.remove('active');
+            loginForm.classList.add('active');
+            errorMessage.style.display = 'none';
+        });
+        
+        loginButton.addEventListener('click', handleLogin);
+        loginNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+        loginPasswordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+        
+        signupButton.addEventListener('click', handleSignup);
+        
+        async function handleLogin() {
+            const name = loginNameInput.value.trim();
+            const password = loginPasswordInput.value;
+            
+            if (!name || !password) {
+                showError('Silakan isi nama dan password!');
+                return;
+            }
+            
+            try {
+                await loginUser(name, password);
+            } catch (error) {
+                let errorMessageText = 'Login gagal. ';
+                switch (error.code) {
+                    case 'auth/user-not-found':
+                        errorMessageText += 'User tidak ditemukan.';
+                        break;
+                    case 'auth/wrong-password':
+                        errorMessageText += 'Password salah.';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessageText += 'Format email tidak valid.';
+                        break;
+                    default:
+                        errorMessageText += error.message;
+                }
+                showError(errorMessageText);
+            }
+        }
+        
+        async function handleSignup() {
+            const name = signupNameInput.value.trim();
+            const password = signupPasswordInput.value;
+            const confirmPassword = signupConfirmPasswordInput.value;
+            const adminPassword = signupAdminPasswordInput.value;
+            
+            if (!name || !password || !confirmPassword) {
+                showError('Silakan isi semua field!');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showError('Password minimal 6 karakter!');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showError('Password dan konfirmasi password tidak cocok!');
+                return;
+            }
+            
+            const isAdmin = adminPassword === 'inikamal';
+            
+            try {
+                await registerUser(name, password, isAdmin);
+                showNotification('Pendaftaran berhasil! Silakan login.', 'success');
+                
+                // Reset form
+                signupForm.classList.remove('active');
+                loginForm.classList.add('active');
+                signupNameInput.value = '';
+                signupPasswordInput.value = '';
+                signupConfirmPasswordInput.value = '';
+                signupAdminPasswordInput.value = '';
+                
+            } catch (error) {
+                let errorMessageText = 'Pendaftaran gagal. ';
+                switch (error.code) {
+                    case 'auth/email-already-in-use':
+                        errorMessageText += 'Nama sudah digunakan.';
+                        break;
+                    case 'auth/weak-password':
+                        errorMessageText += 'Password terlalu lemah.';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessageText += 'Format email tidak valid.';
+                        break;
+                    default:
+                        errorMessageText += error.message;
+                }
+                showError(errorMessageText);
+            }
+        }
+        
+        function logout() {
+            auth.signOut().then(() => {
+                showNotification('Anda telah logout!', 'info');
+            }).catch((error) => {
+                console.error('Logout error:', error);
+            });
+        }
+        
+        function showLoginPage() {
+            loginPage.style.display = 'flex';
+            mainApp.style.display = 'none';
+            adminPanel.style.display = 'none';
+            
+            // Reset forms
+            loginNameInput.value = '';
+            loginPasswordInput.value = '';
+            signupNameInput.value = '';
+            signupPasswordInput.value = '';
+            signupConfirmPasswordInput.value = '';
+            signupAdminPasswordInput.value = '';
+            
+            // Show login form
+            signupForm.classList.remove('active');
+            loginForm.classList.add('active');
+            errorMessage.style.display = 'none';
+        }
+
+        // ====================== MAIN APPLICATION ======================
+        function loadMainApp() {
+            console.log('Loading main application...');
+            
+            document.getElementById('userNameDisplay').textContent = `Halo, ${currentUser.name}!`;
+            mainApp.style.display = 'block';
+            adminPanel.style.display = 'none';
+            loginPage.style.display = 'none';
+            
+            initializeMainApp();
+        }
+        
+        function initializeMainApp() {
+            console.log('Initializing main application...');
+            
+            // Get DOM elements
+            const logoutButton = document.getElementById('logoutButton');
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+            const imagePreview = document.getElementById('imagePreview');
+            const removePhotoBtn = document.getElementById('removePhotoBtn');
+            const haircutOptions = document.getElementById('haircutOptions');
+            const customSuggestion = document.getElementById('customSuggestion');
+            const analyzeButton = document.getElementById('analyzeButton');
+            const resultPanel = document.getElementById('resultPanel');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultImage = document.getElementById('resultImage');
+            const resultText = document.getElementById('resultText');
+            const submitAdminSuggestionBtn = document.getElementById('submitAdminSuggestionBtn');
+            const adminSuggestionOptions = document.querySelectorAll('.admin-option');
+            
+            // State variables
+            let selectedHaircut = "";
+            let uploadedImage = null;
+            let imageUrl = "";
+            let selectedAdminSuggestion = "";
+            
+            // Haircut data
+            const haircuts = [
+                "Botak", "Undercut", "Pompadour", "Fade", "Buzz Cut", "Quiff", 
+                "Slick Back", "Side Part", "Man Bun", "Mullet", "Afro", "Dreadlocks",
+                "Cornrows", "French Crop", "Comb Over", "Textured Crop", "Curtains",
+                "Spiky", "Flat Top", "Box Braids", "Two Block", "Top Knot", "Bob",
+                "Layered Cut", "Shag", "Pixie Cut", "Bob Pendek", "Bob Panjang",
+                "Blunt Cut", "Asymmetrical Bob", "Lob", "Shaggy Layers", "Feathered",
+                "Bangs", "French Bob", "Angled Bob", "A-line Bob", "Choppy Layers"
+            ];
+            
+            // Haircut images
+            const haircutImages = {
+                "Botak": "https://images.unsplash.com/photo-1533227268428-f9ed0900fb3b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Undercut": "https://images.unsplash.com/photo-1596703923338-48f1c07e4f2e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Pompadour": "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Fade": "https://images.unsplash.com/photo-1560851248-7a2a48efb433?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Buzz Cut": "https://images.unsplash.com/photo-1567894340315-5f9f46606a76?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Quiff": "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Slick Back": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Side Part": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Man Bun": "https://images.unsplash.com/photo-1528892952291-009c663ce843?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Mullet": "https://images.unsplash.com/photo-1580086319619-6ed50056b647?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Afro": "https://images.unsplash.com/photo-1521119989659-a83eee488004?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Dreadlocks": "https://images.unsplash.com/photo-1531384441138-2736e62e0919?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Cornrows": "https://images.unsplash.com/photo-1558551887-7f24c8c8df0a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "French Crop": "https://images.unsplash.com/photo-1552058544-f2b08422138a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Comb Over": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Textured Crop": "https://images.unsplash.com/photo-1568967729548-e3dbad3d37d0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Curtains": "https://images.unsplash.com/photo-1520466809213-7b9a56adcd45?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Spiky": "https://images.unsplash.com/photo-1494790108755-2616b786d4d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Flat Top": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Box Braids": "https://images.unsplash.com/photo-1531384441138-2736e62e0919?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Two Block": "https://images.unsplash.com/photo-1560851248-7a2a48efb433?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Top Knot": "https://images.unsplash.com/photo-1528892952291-009c663ce843?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Bob": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Layered Cut": "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Shag": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Pixie Cut": "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Bob Pendek": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Bob Panjang": "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Blunt Cut": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Asymmetrical Bob": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Lob": "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Shaggy Layers": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Feathered": "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Bangs": "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "French Bob": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Angled Bob": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "A-line Bob": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                "Choppy Layers": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            };
+            
+            // Load haircut options
+            function loadHaircutOptions() {
+                haircutOptions.innerHTML = '';
+                haircuts.forEach(haircut => {
+                    const option = document.createElement('div');
+                    option.className = 'haircut-option';
+                    option.textContent = haircut;
+                    option.dataset.haircut = haircut;
+                    
+                    option.addEventListener('click', () => {
+                        document.querySelectorAll('.haircut-option').forEach(opt => {
+                            opt.classList.remove('selected');
+                        });
+                        option.classList.add('selected');
+                        selectedHaircut = haircut;
+                        customSuggestion.value = "";
+                    });
+                    
+                    haircutOptions.appendChild(option);
+                });
+                
+                if (haircutOptions.firstChild) {
+                    haircutOptions.firstChild.click();
+                }
+            }
+            
+            // Admin suggestion handlers
+            adminSuggestionOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    adminSuggestionOptions.forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    option.classList.add('selected');
+                    selectedAdminSuggestion = option.dataset.suggestion;
+                });
+            });
+            
+            // Submit admin suggestion
+            submitAdminSuggestionBtn.addEventListener('click', async () => {
+                if (!selectedAdminSuggestion) {
+                    showNotification('Silakan pilih saran untuk admin terlebih dahulu!', 'error');
+                    return;
+                }
+                
+                try {
+                    await addAdminSuggestion(currentUser.uid, currentUser.name, selectedAdminSuggestion);
+                    showNotification(`Saran "${selectedAdminSuggestion}" untuk admin berhasil dikirim!`, 'success');
+                    
+                    // Reset selection
+                    adminSuggestionOptions.forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    selectedAdminSuggestion = "";
+                } catch (error) {
+                    showNotification('Gagal mengirim saran. Silakan coba lagi.', 'error');
+                }
+            });
+            
+            // Upload area handlers
+            uploadArea.addEventListener('click', () => fileInput.click());
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = 'rgba(61, 169, 252, 0.1)';
+                uploadArea.style.borderColor = 'var(--comic-red)';
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.backgroundColor = '';
+                uploadArea.style.borderColor = '';
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = '';
+                uploadArea.style.borderColor = '';
+                
+                if (e.dataTransfer.files.length > 0) {
+                    const file = e.dataTransfer.files[0];
+                    if (file.type.startsWith('image/')) {
+                        handleImageUpload(file);
+                    }
+                }
+            });
+            
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleImageUpload(e.target.files[0]);
+                }
+            });
+            
+            function handleImageUpload(file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imageUrl = e.target.result;
+                    imagePreview.src = imageUrl;
+                    imagePreviewContainer.style.display = 'block';
+                    uploadedImage = file;
+                    showNotification('Foto berhasil diupload!', 'success');
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            removePhotoBtn.addEventListener('click', () => {
+                imagePreview.src = '';
+                imagePreviewContainer.style.display = 'none';
+                fileInput.value = '';
+                uploadedImage = null;
+                imageUrl = '';
+                showNotification('Foto telah dihapus', 'info');
+            });
+            
+            // Custom suggestion focus handler
+            customSuggestion.addEventListener('focus', () => {
+                document.querySelectorAll('.haircut-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                selectedHaircut = '';
+            });
+            
+            // Analyze button handler
+            analyzeButton.addEventListener('click', async () => {
+                if (!uploadedImage) {
+                    showNotification('Silakan upload foto Anda terlebih dahulu!', 'error');
+                    return;
+                }
+                
+                const haircutSuggestion = selectedHaircut || customSuggestion.value.trim();
+                if (!haircutSuggestion) {
+                    showNotification('Silakan pilih atau ketik saran potongan rambut!', 'error');
+                    return;
+                }
+                
+                try {
+                    const result = generateAnalysisResult(haircutSuggestion);
+                    
+                    await addSubmission(
+                        currentUser.uid,
+                        currentUser.name,
+                        imageUrl,
+                        haircutSuggestion,
+                        customSuggestion.value.trim(),
+                        result
+                    );
+                    
+                    // Show result
+                    resultTitle.textContent = result.title;
+                    resultImage.src = result.image;
+                    resultText.innerHTML = result.analysis;
+                    resultPanel.style.display = 'block';
+                    resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    
+                    showNotification('Analisis rambut berhasil! Data telah disimpan.', 'success');
+                } catch (error) {
+                    showNotification('Gagal menyimpan analisis. Silakan coba lagi.', 'error');
+                }
+            });
+            
+            function generateAnalysisResult(haircut) {
+                const shouldGoBald = haircut.toLowerCase() === "botak" || Math.random() > 0.7;
+                const confidence = Math.floor(Math.random() * 30) + 70;
+                const aiNames = ["Zorgon", "Xyloph", "Quasar", "Nebulon", "Andromeda", "Orion"];
+                const aiName = aiNames[Math.floor(Math.random() * aiNames.length)];
+                
+                let resultImageUrl = haircutImages[haircut] || haircutImages["Botak"];
+                let resultTitleText, resultHtml;
+                
+                if (shouldGoBald) {
+                    resultTitleText = "REKOMENDASI: BOTAK!";
+                    resultHtml = `
+                        <p>🔥 <strong>HASIL ANALISIS AI:</strong> Menurut ${aiName} AI, Anda cocok dengan gaya BOTAK!</p>
+                        <p>📊 <strong>Tingkat Kecocokan:</strong> ${confidence}%</p>
+                        <p>💡 <strong>Alasan:</strong> Bentuk kepala Anda sempurna untuk tampilan botak yang stylish dan rendah perawatan. Gaya ini akan memberikan Anda penampilan yang berani dan percaya diri!</p>
+                        <p>🚀 <strong>Saran ${aiName}:</strong> Cobalah gaya botak dengan beard yang teratur untuk tampilan maksimal!</p>
+                    `;
+                } else {
+                    resultTitleText = `REKOMENDASI: ${haircut.toUpperCase()}!`;
+                    resultHtml = `
+                        <p>✨ <strong>HASIL ANALISIS AI:</strong> Menurut ${aiName} AI, Anda cocok dengan gaya <strong>${haircut.toUpperCase()}</strong>!</p>
+                        <p>📊 <strong>Tingkat Kecocokan:</strong> ${confidence}%</p>
+                        <p>💡 <strong>Alasan:</strong> Bentuk wajah dan struktur tulang Anda sangat cocok dengan gaya rambut ini. ${haircut} akan menonjolkan fitur terbaik wajah Anda!</p>
+                        <p>🚀 <strong>Saran ${aiName}:</strong> Kombinasikan dengan produk styling yang tepat untuk hasil maksimal!</p>
+                    `;
+                }
+                
+                return {
+                    title: resultTitleText,
+                    image: resultImageUrl,
+                    analysis: resultHtml
+                };
+            }
+            
+            // Logout handler
+            logoutButton.addEventListener('click', logout);
+            
+            // Initialize
+            loadHaircutOptions();
+        }
+
+        // ====================== ADMIN PANEL ======================
+        function loadAdminPanel() {
+            console.log('Loading admin panel...');
+            
+            document.getElementById('adminNameDisplay').textContent = `Admin: ${currentUser.name}`;
+            adminPanel.style.display = 'block';
+            mainApp.style.display = 'none';
+            loginPage.style.display = 'none';
+            
+            initializeAdminPanel();
+        }
+        
+        function initializeAdminPanel() {
+            console.log('Initializing admin panel...');
+            
+            // Tab switching
+            const tabs = document.querySelectorAll('.admin-tab');
+            const tabContents = {
+                'stats': document.getElementById('statsTab'),
+                'submissions': document.getElementById('submissionsTab'),
+                'adminSuggestions': document.getElementById('adminSuggestionsTab')
+            };
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    Object.values(tabContents).forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    const tabId = tab.dataset.tab;
+                    if (tabContents[tabId]) {
+                        tabContents[tabId].classList.add('active');
+                    }
+                });
+            });
+            
+            // Logout handler
+            document.getElementById('adminLogoutButton').addEventListener('click', logout);
+            
+            // Modal
+            const modal = document.getElementById('viewModal');
+            const closeModal = document.getElementById('closeModal');
+            
+            closeModal.addEventListener('click', () => {
+                modal.style.display = 'none';
+            });
+            
+            window.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+            
+            // Initial data load
+            loadInitialAdminData();
+        }
+        
+        async function loadInitialAdminData() {
+            try {
+                console.log('Loading initial admin data...');
+                
+                // Load submissions
+                const submissionsSnapshot = await db.collection('submissions')
+                    .orderBy('createdAt', 'desc')
+                    .get();
+                updateSubmissionsTable(submissionsSnapshot);
+                
+                // Load admin suggestions
+                const adminSuggestionsSnapshot = await db.collection('adminSuggestions')
+                    .orderBy('createdAt', 'desc')
+                    .get();
+                updateAdminSuggestionsTable(adminSuggestionsSnapshot);
+                
+                // Update stats
+                updateStats();
+                
+                console.log('Initial admin data loaded successfully');
+            } catch (error) {
+                console.error('Error loading initial admin data:', error);
+                showNotification('Gagal memuat data admin. Silakan refresh halaman.', 'error');
+            }
+        }
+        
+        function updateSubmissionsTable(snapshot) {
+            console.log('Updating submissions table with', snapshot.size, 'documents');
+            
+            const tableBody = document.getElementById('submissionsTableBody');
+            const emptyState = document.getElementById('submissionsEmptyState');
+            
+            if (snapshot.empty) {
+                emptyState.style.display = 'block';
+                tableBody.innerHTML = '';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            tableBody.innerHTML = '';
+            
+            let index = 1;
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                const row = document.createElement('tr');
+                
+                const deviceIcon = data.deviceInfo ? 
+                    `<i class="fas fa-mobile-alt" title="${data.deviceInfo.userAgent}"></i>` : '';
+                
+                const date = data.createdAt ? data.createdAt.toDate() : new Date();
+                
+                row.innerHTML = `
+                    <td>${index}</td>
+                    <td><strong>${data.userName}</strong> ${deviceIcon}</td>
+                    <td>
+                        ${data.photo ? 
+                            `<img src="${data.photo}" class="user-photo" alt="Foto ${data.userName}">` : 
+                            '<em>Tidak ada foto</em>'
+                        }
+                    </td>
+                    <td><span style="background-color: var(--comic-yellow); padding: 5px 12px; border-radius: 8px; font-weight: 800;">${data.haircut || '-'}</span></td>
+                    <td>${data.suggestion || '-'}</td>
+                    <td>${date.toLocaleDateString('id-ID')}<br>
+                        <small>${date.toLocaleTimeString('id-ID')}</small>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn view-submission" data-id="${doc.id}">
+                                <i class="fas fa-eye"></i> Lihat
+                            </button>
+                            <button class="action-btn delete delete-submission" data-id="${doc.id}">
+                                <i class="fas fa-trash"></i> Hapus
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+                index++;
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.view-submission').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const submissionId = e.target.closest('button').dataset.id;
+                    viewSubmission(submissionId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-submission').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const submissionId = e.target.closest('button').dataset.id;
+                    if (confirm('Apakah Anda yakin ingin menghapus data saran ini?')) {
+                        try {
+                            await deleteSubmission(submissionId);
+                            showNotification('Data saran berhasil dihapus!', 'success');
+                        } catch (error) {
+                            showNotification('Gagal menghapus data.', 'error');
+                        }
+                    }
+                });
+            });
+        }
+        
+        function updateAdminSuggestionsTable(snapshot) {
+            console.log('Updating admin suggestions table with', snapshot.size, 'documents');
+            
+            const tableBody = document.getElementById('adminSuggestionsTableBody');
+            const emptyState = document.getElementById('adminSuggestionsEmptyState');
+            
+            if (snapshot.empty) {
+                emptyState.style.display = 'block';
+                tableBody.innerHTML = '';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            tableBody.innerHTML = '';
+            
+            let index = 1;
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                const row = document.createElement('tr');
+                
+                const suggestionColor = data.adminSuggestion === "BOTAK" ? "var(--comic-red)" : "var(--comic-green)";
+                const deviceIcon = data.deviceInfo ? 
+                    `<i class="fas fa-mobile-alt" title="${data.deviceInfo.userAgent}"></i>` : '';
+                
+                const date = data.createdAt ? data.createdAt.toDate() : new Date();
+                
+                row.innerHTML = `
+                    <td>${index}</td>
+                    <td><strong>${data.userName}</strong> ${deviceIcon}</td>
+                    <td>
+                        <span style="background-color: ${suggestionColor}; color: white; padding: 6px 15px; border-radius: 20px; font-weight: 800; display: inline-block;">
+                            ${data.adminSuggestion}
+                        </span>
+                    </td>
+                    <td>${date.toLocaleDateString('id-ID')}<br>
+                        <small>${date.toLocaleTimeString('id-ID')}</small>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn delete delete-suggestion" data-id="${doc.id}">
+                                <i class="fas fa-trash"></i> Hapus
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+                index++;
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.delete-suggestion').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const suggestionId = e.target.closest('button').dataset.id;
+                    if (confirm('Apakah Anda yakin ingin menghapus saran untuk admin ini?')) {
+                        try {
+                            await deleteAdminSuggestion(suggestionId);
+                            showNotification('Saran untuk admin berhasil dihapus!', 'success');
+                        } catch (error) {
+                            showNotification('Gagal menghapus saran.', 'error');
+                        }
+                    }
+                });
+            });
+        }
+        
+        async function viewSubmission(submissionId) {
+            try {
+                const doc = await db.collection('submissions').doc(submissionId).get();
+                if (!doc.exists) {
+                    showNotification('Data tidak ditemukan!', 'error');
+                    return;
+                }
+                
+                const data = doc.data();
+                const modalBody = document.getElementById('modalBody');
+                const deviceInfo = data.deviceInfo ? 
+                    `<p><strong>Device:</strong> ${data.deviceInfo.platform} (${data.deviceInfo.screenWidth}x${data.deviceInfo.screenHeight})</p>` : '';
+                
+                const date = data.createdAt ? data.createdAt.toDate() : new Date();
+                
+                modalBody.innerHTML = `
+                    <div class="modal-section">
+                        <h3 class="modal-section-title"><i class="fas fa-user"></i> Informasi Pengguna</h3>
+                        <div class="modal-text">
+                            <p><strong>Nama:</strong> ${data.userName}</p>
+                            <p><strong>Tanggal:</strong> ${date.toLocaleString('id-ID')}</p>
+                            ${deviceInfo}
+                        </div>
+                    </div>
+                    
+                    <div class="modal-section">
+                        <h3 class="modal-section-title"><i class="fas fa-camera"></i> Foto yang Diupload</h3>
+                        ${data.photo ? 
+                            `<img src="${data.photo}" class="modal-photo" alt="Foto ${data.userName}">` : 
+                            '<p><em>Tidak ada foto yang diupload</em></p>'
+                        }
+                    </div>
+                    
+                    <div class="modal-section">
+                        <h3 class="modal-section-title"><i class="fas fa-cut"></i> Pilihan Potongan Rambut</h3>
+                        <div class="modal-text">
+                            <p><strong>Pilihan:</strong> ${data.haircut || '-'}</p>
+                            <p><strong>Saran Custom:</strong> ${data.suggestion || '-'}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-section">
+                        <h3 class="modal-section-title"><i class="fas fa-robot"></i> Hasil Analisis AI</h3>
+                        <div class="modal-text">
+                            ${data.result ? data.result.analysis : '<p><em>Tidak ada hasil analisis</em></p>'}
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('viewModal').style.display = 'flex';
+            } catch (error) {
+                console.error('Error viewing submission:', error);
+                showNotification('Gagal memuat data.', 'error');
+            }
+        }
+
+        // ====================== INITIALIZATION ======================
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Document loaded, initializing application...');
+            createStars();
+            
+            // Check if user is already logged in
+            const unsubscribe = auth.onAuthStateChanged(user => {
+                if (user) {
+                    console.log('User already logged in:', user.email);
+                }
+                unsubscribe();
+            });
+        });
+    </script>
+</body>
+</html>
